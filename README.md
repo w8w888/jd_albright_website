@@ -4,7 +4,11 @@ JD Albright's portfolio site, presented as a working recreation of the Xbox 360 
 Each blade is a section (about, experience, projects, skills, contact); highlight an item to see a summary,
 select it to open the full details or follow the link.
 
-The default modern view shows the same content as a standard portfolio page (blade-style tabs, section colours).
+The default modern view is a single scrolling page designed after mid-century posters: vermilion, green and charcoal
+on cream (or charcoal in dark mode), cut-paper shapes with torn edges, condensed Archivo headlines and IBM Plex Mono
+labels. Dark mode follows the system setting until the nav toggle picks one; the choice is remembered. Its Activity section shows a
+GitHub contribution calendar, stats and language mix, fetched live in the browser (cached for 6 hours) from
+`github-contributions-api.jogruber.de` and the GitHub REST API.
 The button at the corner switches views; the choice is remembered, and `?view=modern` / `?view=classic`
 links straight to one.
 
@@ -54,4 +58,5 @@ node tools/shot.mjs --hash '#/projects' --out shot.png [--ref other.png --diff d
 
 A fan-made tribute, not affiliated with or endorsed by Microsoft. Xbox, Xbox 360 and the dashboard's
 artwork, sounds and ConvectionUI font belong to Microsoft. Selawik (fallback font) is © Microsoft under the
-SIL Open Font License.
+SIL Open Font License. Archivo (© The Archivo Project Authors) and IBM Plex Mono (© IBM Corp.) are under the SIL
+Open Font License.
