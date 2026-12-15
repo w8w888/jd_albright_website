@@ -3,7 +3,7 @@
 // with a cut-out portrait standing on the white page below. Headings are Inter Black, text Inter Light.
 // Content comes from data.js, shared with the dashboard view, which is reached by a small button at the very
 // bottom of the page.
-import { owner, brand, blades } from './data.js';
+import { owner, brand, blades, repos } from './data.js';
 
 const byId = Object.fromEntries(blades.map((b) => [b.id, b]));
 const contacts = byId.contact?.items ?? [];
@@ -43,6 +43,24 @@ function list(parent, items, cls = 'sk-list') {
   return ul;
 }
 
+// switching to the dashboard view: remembered, and carried in the URL
+function goClassic() {
+  try { localStorage.setItem('view', 'classic'); } catch { /* the URL below still carries it */ }
+  const url = new URL(location.href);
+  url.searchParams.set('view', 'classic');
+  url.hash = '';
+  location.replace(url);
+}
+
+// simple monochrome marks for the follow links (currentColor)
+const ICONS = {
+  linkedin: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M20.45 20.45h-3.56v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.14 1.45-2.14 2.94v5.67H9.35V9h3.41v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45z"/></svg>',
+  github: '<svg viewBox="0 0 16 16"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>',
+  artstation: '<svg viewBox="0 0 24 24"><path fill="currentColor" d="M0 17.72l2.03 3.5a2.42 2.42 0 0 0 2.16 1.34h13.46l-2.8-4.84H0zm24 .03c0-.49-.14-.94-.39-1.32L15.73 2.73a2.42 2.42 0 0 0-2.14-1.29H9.42l12.18 21.1 1.92-3.32c.38-.64.48-.92.48-1.47zm-11.13-3.46L7.43 4.86l-5.45 9.43h10.89z"/></svg>',
+  email: '<svg viewBox="0 0 24 24"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="M3 5.5h18v13H3z"/><path fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" d="m3.5 6 8.5 7 8.5-7"/></svg>',
+};
+const followLinks = contacts.map((c) => ({ id: c.id, name: labelOf(c), href: c.href })).filter((c) => ICONS[c.id]);
+
 // ---- the sky ---------------------------------------------------------------------------------------
 // A still frame is the backdrop's own background, so it shows whenever the video doesn't: no video support,
 // autoplay refused, reduced motion, or still loading.
@@ -74,8 +92,8 @@ function sky(parent) {
 // ---- page frame ------------------------------------------------------------------------------------
 const SECTIONS = [
   ['about', 'About'], ['experience', 'Experience'], ['projects', 'Projects'],
-  ['activity', 'Activity'], ['skills', 'Skills'], ['contact', 'Contact'],
-].filter(([id]) => id === 'activity' ? githubUser : byId[id]);
+  ['code', 'GitHub'], ['skills', 'Skills'], ['contact', 'Contact'],
+].filter(([id]) => id === 'code' ? githubUser : byId[id]);
 
 const app = h('div', 'sk', document.body);
 
@@ -110,13 +128,22 @@ function hero() {
   const first = owner.name.split(' ')[0];
   const title = h('h1', 'sk-hero-title', text, "Hi, I'm");
   title.append(document.createElement('br'), `${first}.`);
-  h('p', 'sk-hero-sub', text, byId.about?.motd.body);
+  h('p', 'sk-hero-sub', text, owner.intro ?? byId.about?.motd.body);
+  if (owner.seeking) {
+    const pill = h('p', 'sk-status', text);
+    h('span', 'sk-status-dot', pill).setAttribute('aria-hidden', 'true');
+    pill.append(owner.seeking);
+  }
   const ctas = h('div', 'sk-hero-ctas', text);
   link(ctas, 'sk-btn sk-btn--solid', '#projects', 'See my work');
+  if (owner.resume) {
+    const r = link(ctas, 'sk-btn', owner.resume, 'Résumé');
+    r.target = '_blank';
+    h('span', 'sk-wide-only', r, ' (PDF)');
+  }
   if (email) link(ctas, 'sk-btn', email.href, 'Say hello');
-  const meta = h('div', 'sk-hero-meta', text);
-  for (const t of brand.subtitle.split(' · ')) h('span', null, meta, t);
-  // the cut-out portrait stands on the white page: its bottom edge is the hero's
+
+  // the cut-out portrait, a little right of centre; the white page cuts it at the chest
   const fig = h('figure', 'sk-hero-photo', inner);
   const pic = h('img', null, fig);
   pic.src = 'assets/images/portfolio/portrait.webp';
@@ -124,6 +151,31 @@ function hero() {
   pic.width = 960;
   pic.height = 1206;
   pic.fetchPriority = 'high';
+
+  // the right-hand column: work, the dashboard mode, and where to follow
+  const side = h('aside', 'sk-hero-side', inner);
+  side.setAttribute('aria-label', 'Highlights');
+  const work = h('div', 'sk-side-block', side);
+  h('h2', 'sk-side-title', work, 'My work');
+  h('p', 'sk-side-text', work, 'Internal tools at Bosch, legacy-software revivals, and an Xbox 360 dashboard rebuilt from the console’s own files.');
+  link(work, 'sk-side-link', '#projects', 'Browse projects →');
+  const mode = h('div', 'sk-side-block', side);
+  h('h2', 'sk-side-title', mode, 'This site has a secret');
+  h('p', 'sk-side-text', mode, 'It switches into a working Xbox 360 dashboard.');
+  const tryIt = h('button', 'sk-side-link', mode, 'Try the Xbox 360 mode →');
+  tryIt.type = 'button';
+  tryIt.addEventListener('click', goClassic);
+  if (followLinks.length) {
+    const follow = h('div', 'sk-side-block', side);
+    h('h2', 'sk-side-title', follow, 'Follow me');
+    const row = h('div', 'sk-follow', follow);
+    for (const f of followLinks) {
+      const a = link(row, 'sk-follow-link', f.href);
+      a.setAttribute('aria-label', f.name);
+      a.title = f.name;
+      a.insertAdjacentHTML('beforeend', ICONS[f.id]);
+    }
+  }
 }
 
 // ---- about -----------------------------------------------------------------------------------------
@@ -145,10 +197,10 @@ function about() {
   const grid = h('div', 'sk-about', s);
   const me = b.items.find((i) => i.id === 'me') ?? b.items[0];
   const story = h('div', 'sk-panel sk-story', grid);
-  (me.details ?? [me.meta.body]).forEach((line, i) => h('p', i === 0 ? 'sk-lead' : null, story, line));
+  (me.story ?? me.details ?? [me.meta.body]).forEach((line, i) => h('p', i === 0 ? 'sk-lead' : null, story, line));
 
   const stats = h('div', 'sk-stats', grid);
-  owner.stats.forEach(([label, value], i) => {
+  owner.stats.forEach(([short, value, label = short], i) => {
     const st = h('div', 'sk-panel sk-stat', stats);
     h('span', `sk-dot is-${DOTS[i % DOTS.length]}`, st).setAttribute('aria-hidden', 'true');
     h('span', 'sk-stat-value', st, String(value));
@@ -188,17 +240,27 @@ function experience() {
 function projects() {
   const b = byId.projects;
   const s = section('projects', b.title, b.motd.body);
-  const grid = h('div', 'sk-cards', s);
+  const grid = h('div', 'sk-cards sk-cards--projects', s);
   b.items.forEach((item, i) => {
-    const card = item.href ? link(grid, 'sk-panel sk-card sk-card--link', item.href) : h('article', 'sk-panel sk-card', grid);
+    const plain = !item.href || item.code || item.demo;   // cards with their own buttons aren't one big link
+    const card = plain ? h('article', 'sk-panel sk-card', grid) : link(grid, 'sk-panel sk-card sk-card--link', item.href);
+    if (item.featured) card.classList.add('sk-card--featured');
+    if (item.shot) {
+      const img = h('img', 'sk-card-shot', card);
+      img.src = item.shot.src;
+      img.alt = item.shot.alt;
+      img.width = item.shot.w;
+      img.height = item.shot.h;
+      img.loading = 'lazy';
+    }
     const top = h('div', 'sk-card-top', card);
     h('span', `sk-dot is-${DOTS[i % DOTS.length]}`, top).setAttribute('aria-hidden', 'true');
     h('span', 'sk-kicker', top, String(i + 1).padStart(2, '0'));
-    if (item.href) h('span', 'sk-card-go', top, '↗');
+    if (!plain) h('span', 'sk-card-go', top, '↗');
     h('h3', 'sk-card-title', card, item.meta?.title ?? labelOf(item));
-    // "Name: Tool, Tool" first lines carry the stack
+    // tags: given outright, or from a "Name: Tool, Tool" first line
     const first = item.details?.[0] ?? '';
-    const stack = !first.startsWith('• ') && first.includes(': ') ? first.split(': ')[1].split(/,\s*/) : [];
+    const stack = item.tags ?? (!first.startsWith('• ') && first.includes(': ') ? first.split(': ')[1].split(/,\s*/) : []);
     if (stack.length) {
       const tags = h('div', 'sk-tags', card);
       for (const t of stack) h('span', 'sk-tag', tags, t);
@@ -206,9 +268,18 @@ function projects() {
     // the summary often opens with the stack ("Swift and WidgetKit. ..."): skip that sentence when tags show it
     let summary = item.meta?.body ?? '';
     const lead = summary.match(/^[^.]*\.\s*/)?.[0] ?? '';
-    if (stack.length && lead.includes(stack[0])) summary = summary.slice(lead.length);
+    if (stack.length && !item.tags && lead.includes(stack[0])) summary = summary.slice(lead.length);
     if (summary) h('p', 'sk-card-text', card, summary);
     list(card, bullets(item), 'sk-list sk-list--small');
+    if (item.demo || item.code) {
+      const acts = h('div', 'sk-card-actions', card);
+      if (item.demo === 'classic') {
+        const bt = h('button', 'sk-btn sk-btn--solid sk-btn--small', acts, 'Try it live');
+        bt.type = 'button';
+        bt.addEventListener('click', goClassic);
+      } else if (item.demo) link(acts, 'sk-btn sk-btn--solid sk-btn--small', item.demo, 'Live demo ↗');
+      if (item.code) link(acts, 'sk-btn sk-btn--small', item.code, 'Code ↗');
+    }
   });
   if (b.tray) {
     const more = h('div', 'sk-more', s);
@@ -216,10 +287,8 @@ function projects() {
   }
 }
 
-// ---- activity (GitHub) -----------------------------------------------------------------------------
-const DAY = 86400000;
+// ---- GitHub: pinned repos and the language mix ----------------------------------------------------
 const CACHE_HOURS = 6;
-const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
 async function getJSON(url) {
   const r = await fetch(url);
@@ -228,83 +297,52 @@ async function getJSON(url) {
 }
 
 async function githubData(user) {
-  const key = `gh-activity:${user}`;
+  const key = `gh-repos:${user}`;
   try {
     const hit = JSON.parse(localStorage.getItem(key));
     if (hit && Date.now() - hit.t < CACHE_HOURS * 3600e3) return hit.data;
   } catch { /* no cache */ }
-  const [cal, repos] = await Promise.all([
-    getJSON(`https://github-contributions-api.jogruber.de/v4/${user}?y=last`),
-    getJSON(`https://api.github.com/users/${user}/repos?per_page=100&sort=pushed`).catch(() => []),
-  ]);
+  const list = await getJSON(`https://api.github.com/users/${user}/repos?per_page=100&sort=pushed`);
+  const own = list.filter((r) => !r.fork);
   // language bytes across the most recently pushed original repos
   const langs = {};
-  await Promise.all(repos.filter((r) => !r.fork).slice(0, 6).map((r) => getJSON(r.languages_url).then((l) => {
+  await Promise.all(own.slice(0, 6).map((r) => getJSON(r.languages_url).then((l) => {
     for (const [k, v] of Object.entries(l)) langs[k] = (langs[k] ?? 0) + v;
   }).catch(() => {})));
-  const data = { days: cal.contributions.map((d) => [d.date, d.count, d.level]), langs };
+  const pushed = Object.fromEntries(own.map((r) => [r.name, r.pushed_at]));
+  const data = { langs, pushed };
   try { localStorage.setItem(key, JSON.stringify({ t: Date.now(), data })); } catch { /* storage full or blocked */ }
   return data;
 }
 
-function emptyYear() {
-  const end = new Date(); end.setUTCHours(0, 0, 0, 0);
-  const start = new Date(end - 52 * 7 * DAY);
-  start.setUTCDate(start.getUTCDate() - start.getUTCDay());   // back to a Sunday
-  const days = [];
-  for (let t = +start; t <= +end; t += DAY) days.push([new Date(t).toISOString().slice(0, 10), 0, 0]);
-  return days;
-}
-
-function heatmap(parent, days) {
-  parent.replaceChildren();
-  const first = new Date(`${days[0][0]}T00:00:00Z`);
-  const offset = first.getUTCDay();
-  const weeks = Math.ceil((offset + days.length) / 7);
-  parent.style.setProperty('--weeks', weeks);
-
-  const months = h('div', 'sk-heat-months', parent);
-  let lastMonth = -1;
-  for (let w = 0; w < weeks; w++) {
-    const m = new Date(+first + (w * 7 - offset) * DAY).getUTCMonth();
-    const label = h('span', null, months, m !== lastMonth && w < weeks - 2 ? MONTHS[m] : '');
-    label.style.gridColumn = w + 1;
-    lastMonth = m;
-  }
-  const wd = h('div', 'sk-heat-days', parent);
-  ['', 'Mon', '', 'Wed', '', 'Fri', ''].forEach((t) => h('span', null, wd, t));
-
-  const grid = h('div', 'sk-heat-grid', parent);
-  grid.setAttribute('role', 'img');
-  for (let i = 0; i < offset; i++) h('span', 'sk-cell sk-cell--pad', grid);
-  for (const [date, count, level] of days) {
-    const c = h('span', `sk-cell l${level}`, grid);
-    const when = new Date(`${date}T00:00:00Z`).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
-    c.title = `${count || 'No'} contribution${count === 1 ? '' : 's'} on ${when}`;
-  }
-  grid.setAttribute('aria-label', `Contribution calendar, ${days.reduce((a, d) => a + d[1], 0)} contributions over the past year`);
-
-  const legend = h('div', 'sk-heat-legend', parent);
-  h('span', null, legend, 'Less');
-  for (let l = 0; l <= 4; l++) h('span', `sk-cell l${l}`, legend);
-  h('span', null, legend, 'More');
-}
-
-function activity() {
+function code() {
   if (!githubUser) return;
-  const s = section('activity', 'Activity', 'The past year on GitHub, pulled live.');
+  const s = section('code', 'On GitHub', 'Code you can read: this site and my iOS port.');
+  const grid = h('div', 'sk-repos', s);
+  const dates = {};
+  repos.forEach((r, i) => {
+    const a = link(grid, 'sk-panel sk-repo', `https://github.com/${githubUser}/${r.name}`);
+    const top = h('div', 'sk-repo-top', a);
+    top.insertAdjacentHTML('beforeend', ICONS.github);
+    h('span', 'sk-repo-name', top, r.name);
+    h('span', 'sk-card-go', top, '↗');
+    h('p', 'sk-repo-text', a, r.description);
+    const meta = h('div', 'sk-repo-meta', a);
+    const lang = h('span', 'sk-key', meta);
+    h('span', `sk-swatch c${i % 4}`, lang);
+    lang.append(r.language);
+    dates[r.name] = h('span', 'sk-repo-date', meta);
+  });
   const panel = h('div', 'sk-panel sk-gh', s);
-  const heatScroll = h('div', 'sk-heat-scroll', panel);   // on phones only the calendar scrolls sideways
-  const heat = h('div', 'sk-heat', heatScroll);
-  heatmap(heat, emptyYear());
   const langs = h('div', 'sk-langs', panel);
   const foot = h('div', 'sk-gh-foot', panel);
   const status = h('span', null, foot, 'Loading from GitHub…');
   link(foot, 'sk-gh-link', `https://github.com/${githubUser}`, `github.com/${githubUser} ↗`);
 
   githubData(githubUser).then((d) => {
-    heatmap(heat, d.days);
-    heatScroll.scrollLeft = heatScroll.scrollWidth;   // start at the latest weeks
+    for (const [name, el] of Object.entries(dates)) {
+      if (d.pushed[name]) el.textContent = `Updated ${new Date(d.pushed[name]).toLocaleDateString(undefined, { month: 'short', year: 'numeric' })}`;
+    }
     const entries = Object.entries(d.langs).sort((a, b) => b[1] - a[1]);
     const sum = entries.reduce((a, [, v]) => a + v, 0);
     if (sum) {
@@ -322,7 +360,7 @@ function activity() {
         h('span', 'sk-key-pct', k, `${pct.toFixed(1)}%`);
       });
     }
-    status.textContent = `Updated ${new Date().toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' })}`;
+    status.textContent = 'Across my public repositories, pulled live from GitHub';
   }).catch(() => {
     status.textContent = 'GitHub couldn’t be reached just now.';
   });
@@ -348,6 +386,10 @@ function contact() {
   const b = byId.contact;
   const s = section('contact', b.motd.title, b.motd.body);
   if (email) link(s, 'sk-email', email.href, email.meta.body);
+  if (owner.resume) {
+    const r = h('p', 'sk-resume', s);
+    link(r, 'sk-btn', owner.resume, 'Download my résumé (PDF)').target = '_blank';
+  }
   const row = h('div', 'sk-contact-links', s);
   contacts.filter((c) => c !== email).forEach((c, i) => {
     const a = link(row, 'sk-panel sk-contact', c.href);
@@ -377,13 +419,7 @@ function footer() {
     <circle cx="26.8" cy="11.4" r="1.5" fill="var(--red)"/><circle cx="24" cy="14.2" r="1.5" fill="var(--green)"/>
   </svg>`);
   h('span', 'sk-secret-label', secret, 'dashboard');
-  secret.addEventListener('click', () => {
-    try { localStorage.setItem('view', 'classic'); } catch { /* the URL below still carries it */ }
-    const url = new URL(location.href);
-    url.searchParams.set('view', 'classic');
-    url.hash = '';
-    location.replace(url);
-  });
+  secret.addEventListener('click', goClassic);
 }
 
 // ---- build -----------------------------------------------------------------------------------------
@@ -391,7 +427,7 @@ hero();
 about();
 experience();
 projects();
-activity();
+code();
 skills();
 contact();
 footer();

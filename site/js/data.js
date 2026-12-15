@@ -9,7 +9,12 @@
 export const owner = {
   name: 'JD Albright',
   picture: 'portfolio/profile.jpg',
-  stats: [['Internships', 2], ['Projects', 6], ['Languages', 5]],
+  // [short label (dashboard tile), value, longer label (modern view)]
+  stats: [['Savings', '$20K+', 'Savings identified'], ['Internships', 2, 'Bosch internships'], ['Projects', 6, 'Projects']],
+  // the modern view's hero introduction (the dashboard keeps the shorter About description)
+  intro: 'I’m a Computer Science student at the University of Michigan. I build practical tools and take old software apart to see how it works, from a GPT-4 Teams agent at Bosch to a reverse-engineered Xbox 360 dashboard.',
+  seeking: 'Seeking Summer 2027 software engineering internships',
+  resume: 'resume.pdf',
 };
 
 export const brand = { title: 'JD Albright', subtitle: 'Computer Science · University of Michigan' };
@@ -61,17 +66,25 @@ export const blades = [
     tile: true,
     motd: {
       title: 'JD Albright',
-      body: 'Computer Science student at the University of Michigan who likes building software, reviving old software, and making digital art.',
+      body: 'CS student at Michigan who builds practical tools and takes old software apart to see how it works.',
     },
     tray: EMAIL_TRAY,
     items: [
       { id: 'me', label: 'About Me', icon: 'shrdres/ico_64x_friend.png',
         meta: { title: 'About Me', body: 'CS student at Michigan with two Bosch internships, a habit of rebuilding legacy software, and 50+ digital art pieces on ArtStation.' },
+        // the dashboard's panel has room for this short version; the modern view shows the longer story below
         details: [
-          "I'm a Computer Science student at the University of Michigan in Ann Arbor.",
+          'I’m a Computer Science student at the University of Michigan, looking for a Summer 2027 software engineering internship.',
           'At Bosch I built internal tools: a Microsoft Teams AI agent, plant-wide part tracking, and repair tracking with Power BI dashboards.',
-          'On my own I like bringing old software back: an iOS remake of a 26-year-old desktop companion, and this site, a working recreation of the Xbox 360 dashboard.',
-          'I also make digital art and video, and experiment with generative AI image workflows.',
+          'On my own I rebuild old software: an iOS port of a 26-year-old desktop companion, and this site’s Xbox 360 dashboard, rebuilt from the console’s own files.',
+          'I also make digital art and video, and I’m President of my fraternity chapter.',
+        ],
+        story: [
+          'I like software that solves real problems, and I like finding out how old software worked.',
+          'I spent two summers at Bosch building tools for the logistics and engineering teams: a Microsoft Teams agent (TypeScript + GPT-4) that automated communication with suppliers, a Python part-tracking system deployed across the plant, and machine-repair tracking with Power BI dashboards. An SAP analysis I did along the way found over $20,000 in savings.',
+          'On my own time, I rebuild software that’s been left behind. I reverse-engineered the Xbox 360’s 2008 dashboard by decrypting its files and writing decoders for its compression, binary UI format and font, then recreated it on the web: this site can switch into it. I also ported three open-source scripting engines to iOS to bring a 26-year-old desktop companion to home-screen widgets.',
+          'Outside of code, I’m President of my fraternity chapter, where I built our website and run our email outreach. I also make digital art and video.',
+          'I’m looking for a Summer 2027 software engineering internship. If you’re hiring, I’d love to talk.',
         ] },
       { id: 'education', label: 'Education', icon: 'gamesbla/ico_64x_trophy.png',
         meta: { title: 'Education', body: 'B.S. Computer Science, University of Michigan (2025 – 2028). Associate’s, Lake Michigan College (2021 – 2024).' },
@@ -125,8 +138,11 @@ export const blades = [
     motd: { title: 'Projects', body: 'Things I’ve built: games, legacy-software revivals, AI image workflows, and digital art.' },
     tray: { label: 'ArtStation Portfolio', href: ARTSTATION, icon: 'dashcomm/ico_96x_Camera.png' },
     items: [
-      { id: 'this-site', label: 'This Website', icon: 'gamesbla/ico_demos.svg',
-        meta: { title: 'Xbox 360 Dashboard Recreation', body: 'A working web recreation of the 2008 “Blades” dashboard, rebuilt from the console’s own files.' },
+      { id: 'this-site', label: 'This Website', icon: 'gamesbla/ico_demos.svg', featured: true, demo: 'classic',
+        code: 'https://github.com/w8w888/jd_albright_website',
+        tags: ['Reverse engineering', 'Python', 'JavaScript', 'HTML/CSS', 'Cloudflare Workers'],
+        shot: { src: 'assets/images/portfolio/shot-dashboard.webp', w: 960, h: 540, alt: 'The site’s Xbox 360 dashboard mode, showing the About blade' },
+        meta: { title: 'Xbox 360 Dashboard Recreation', body: 'A working web recreation of the 2008 “Blades” dashboard, rebuilt from the console’s own files. This site can switch into it.' },
         details: [
           'A recreation of the Xbox 360 “Blades” dashboard (2.0.6770) in plain HTML, CSS, and JavaScript.',
           '• Decrypted and decompressed the dashboard executable (AES + an LZX decoder written in Python) to extract its images, sounds, and UI scenes',
@@ -134,13 +150,14 @@ export const blades = [
           '• Converted the console’s own UI font (an .xtt file) back into a standard TrueType font',
           '• Mouse, touch, keyboard, and controller input; adapts to any screen size',
         ] },
-      { id: 'ukagaka', label: 'iOS Ukagaka Remake', icon: 'shrdres/ico_64x_messenger.png',
-        meta: { title: 'iOS Ukagaka Ghost Legacy Remake', body: 'Swift and WidgetKit. A 26-year-old desktop companion brought to iOS widgets.' },
+      { id: 'ukagaka', label: 'iOS Ukagaka Remake', icon: 'shrdres/ico_64x_messenger.png', featured: true,
+        code: 'https://github.com/w8w888/ukagaka4ios',
+        meta: { title: 'Ukagaka for iOS', body: 'Swift, SwiftUI and WidgetKit. A 26-year-old desktop companion brought to iOS home-screen widgets.' },
         details: [
-          'iOS Ukagaka Ghost Legacy Remake: Swift, WidgetKit',
-          '• Engineered an iOS widget remake of legacy desktop software with dynamic character animations and custom rendering',
-          '• Built a custom parser that interprets and executes 26-year-old scripting files, preserving the original character logic',
-          '• Implemented on-device import and ZIP extraction so users can add their own characters and assets',
+          'Ukagaka for iOS: Swift, SwiftUI, WidgetKit, C/C++',
+          '• Built an iOS app and home-screen widget for desktop “ukagaka” characters, with file locks, leases and crash markers so two processes can safely share one engine',
+          '• Ported three open-source C/C++ scripting engines to iOS as a Swift package, fixing porting bugs and logging all 11 upstream patches',
+          '• Verified behavior with 245 automated tests (Swift Testing, XCUITest) and on-device runs against 25 real third-party packages',
         ] },
       { id: 'trading', label: 'Trading Simulation Game', icon: 'gamesbla/ico_arcade.svg',
         meta: { title: 'Trading Simulation Game', body: 'Java and Swing. A turn-based market simulation with AI opponents.' },
@@ -209,6 +226,14 @@ export const blades = [
         meta: { title: 'ArtStation', body: 'wxntergreen.artstation.com' } },
     ],
   },
+];
+
+// Repositories shown in the modern view's GitHub section (descriptions here; dates and languages come live)
+export const repos = [
+  { name: 'jd_albright_website', language: 'JavaScript',
+    description: 'This site: a modern portfolio that switches into a working Xbox 360 dashboard, rebuilt from the console’s own files.' },
+  { name: 'ukagaka4ios', language: 'Swift',
+    description: 'Ukagaka for iOS: desktop “ukagaka” characters as an iOS app and home-screen widget, with three C/C++ scripting engines ported to Swift.' },
 ];
 
 export const startBlade = 'about';

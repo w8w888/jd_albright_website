@@ -6,11 +6,12 @@ select it to open the full details or follow the link.
 
 The default modern view is a single scrolling page. It opens on a band of VHS sky, a looping cloud video recorded
 through [ntsc-rs](https://ntsc.rs/), with a still frame of the same tape for browsers that can't (or, with reduced
-motion, shouldn't) play it; a cut-out portrait stands on the white page below it. Inter throughout: Black for
-headings, Light for text. Its Activity section
-shows a GitHub contribution calendar and language mix, fetched live in the browser (cached for 6 hours) from
-`github-contributions-api.jogruber.de` and the GitHub REST API. A small controller button at the very bottom of
-the page switches to the dashboard view, whose corner button switches back; the choice is remembered, and
+motion, shouldn't) play it. A large cut-out portrait stands on the white page below, beside the introduction, an
+internship status pill, a résumé link (`site/resume.pdf`) and a column with highlights and follow links. Inter
+throughout: Black for headings, regular weights for text. Its GitHub section shows pinned repositories (listed in
+`data.js`) and a language mix fetched live from the GitHub REST API (cached for 6 hours). The dashboard view is
+reached from the hero ("Try the Xbox 360 mode"), the Xbox project card ("Try it live") and a gamepad button in the
+footer; its corner button switches back. The choice is remembered, and
 `?view=modern` / `?view=classic` links straight to one.
 
 ## Run it
