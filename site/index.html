@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>JD Albright</title>
   <meta name="description" content="JD Albright: Computer Science student at the University of Michigan. Portfolio, with an optional recreation of the Xbox 360 dashboard.">
-  <meta name="theme-color" content="#d3d3d3">
-  <link rel="preload" href="fonts/convection.ttf" as="font" type="font/ttf" crossorigin>
+  <meta name="theme-color" content="#4aa9c4">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <script>
     // Pick the view (?view=modern|classic, else the last choice, else modern) and its stylesheet before first paint.
     (function () {
@@ -14,12 +14,16 @@
       try { if (v) localStorage.setItem('view', v); else v = localStorage.getItem('view'); } catch (e) {}
       v = v === 'classic' ? 'classic' : 'modern';
       document.documentElement.dataset.view = v;
-      // the modern view's light/dark choice, if one was made (otherwise it follows the system)
-      try { var t = localStorage.getItem('theme'); if (t === 'dark' || t === 'light') document.documentElement.dataset.theme = t; } catch (e) {}
       var l = document.createElement('link');
       l.rel = 'stylesheet';
       l.href = v === 'modern' ? 'css/modern.css' : 'css/dashboard.css';
       document.head.appendChild(l);
+      // each view's display font, fetched early
+      var f = document.createElement('link');
+      f.rel = 'preload'; f.as = 'font'; f.crossOrigin = '';
+      f.href = v === 'modern' ? 'fonts/inter.woff2' : 'fonts/convection.ttf';
+      f.type = v === 'modern' ? 'font/woff2' : 'font/ttf';
+      document.head.appendChild(f);
     })();
   </script>
   <script type="module" src="js/boot.js"></script>

@@ -4,13 +4,14 @@ JD Albright's portfolio site, presented as a working recreation of the Xbox 360 
 Each blade is a section (about, experience, projects, skills, contact); highlight an item to see a summary,
 select it to open the full details or follow the link.
 
-The default modern view is a single scrolling page designed after mid-century posters: vermilion, green and charcoal
-on cream (or charcoal in dark mode), cut-paper shapes with torn edges, condensed Archivo headlines and IBM Plex Mono
-labels. Dark mode follows the system setting until the nav toggle picks one; the choice is remembered. Its Activity section shows a
-GitHub contribution calendar, stats and language mix, fetched live in the browser (cached for 6 hours) from
-`github-contributions-api.jogruber.de` and the GitHub REST API.
-The button at the corner switches views; the choice is remembered, and `?view=modern` / `?view=classic`
-links straight to one.
+The default modern view is a single scrolling page. It opens on a band of VHS sky, a looping cloud video recorded
+through [ntsc-rs](https://ntsc.rs/), with a still frame of the same tape for browsers that can't (or, with reduced
+motion, shouldn't) play it; a cut-out portrait stands on the white page below it. Inter throughout: Black for
+headings, Light for text. Its Activity section
+shows a GitHub contribution calendar and language mix, fetched live in the browser (cached for 6 hours) from
+`github-contributions-api.jogruber.de` and the GitHub REST API. A small controller button at the very bottom of
+the page switches to the dashboard view, whose corner button switches back; the choice is remembered, and
+`?view=modern` / `?view=classic` links straight to one.
 
 ## Run it
 
@@ -34,6 +35,8 @@ assets (`wrangler.jsonc`); pushes to `main` redeploy automatically.
 | `site/assets/` | Dashboard images and sounds, plus `images/portfolio/` for the site's own images |
 | `tools/shot.mjs` | Screenshot the site (optionally diff it against an image) |
 | `tools/icons.py` | Redraws the icons the console only ships at 32px as SVGs |
+| `tools/sky/` | The modern view's sky: cloud generator (`sky.html`, `render.mjs`) and ntsc-rs preset |
+| `tools/cutout.swift` | Cuts a person out of a photo with macOS Vision (for the portrait) |
 
 ## Controls
 
@@ -45,6 +48,26 @@ assets (`wrangler.jsonc`); pushes to `main` redeploy automatically.
 | Back | "B Back", browser Back | Back gesture | Esc/Backspace |
 
 A controller works too (loaded only when one connects).
+
+## The sky
+
+`site/assets/sky/sky.mp4` is procedural clouds (seamless 30 s loop, 848×480) run through ntsc-rs. To re-render,
+with the ntsc-rs standalone app from https://ntsc.rs/download/ (its CLI ships inside it):
+
+```sh
+node tools/sky/render.mjs --out sky.y4m --seconds 30 --fps 24          # clouds, raw video
+ntsc-rs-cli -i sky.y4m -o site/assets/sky/sky.mp4 -p tools/sky/preset.json -c h264 --quality 18 --chroma-subsampling -y
+ntsc-rs-cli -i sky.y4m -o still-fx.png -p tools/sky/preset.json -c png --single-frame-time 0 -y   # fallback frame
+```
+
+Then save `still-fx.png` as `site/assets/sky/sky.jpg`. The tape noise is expensive to encode, so the video uses a
+low quality setting. The blue shade behind the hero text and the vignette are drawn by `sky.html` into the video
+itself: layering them over the video in CSS made Firefox repaint the whole hero on every frame.
+
+The hero portrait (`site/assets/images/portfolio/portrait.webp`, 960×1206 with transparency) was cut out on a Mac
+with `swift tools/cutout.swift photo.jpg cutout.png person 0.2 0.4` (person segmentation, +0.2 EV exposure,
+shadows lifted 0.4), then cropped to the figure and saved as WebP. Its bottom edge sits on the hero's. Playwright's bundled Chromium can't play H.264, so pass
+`--channel chrome` to `tools/shot.mjs` to see the video in screenshots.
 
 ## Screenshots
 
@@ -58,5 +81,5 @@ node tools/shot.mjs --hash '#/projects' --out shot.png [--ref other.png --diff d
 
 A fan-made tribute, not affiliated with or endorsed by Microsoft. Xbox, Xbox 360 and the dashboard's
 artwork, sounds and ConvectionUI font belong to Microsoft. Selawik (fallback font) is © Microsoft under the
-SIL Open Font License. Archivo (© The Archivo Project Authors) and IBM Plex Mono (© IBM Corp.) are under the SIL
-Open Font License.
+SIL Open Font License. Inter (© The Inter Project Authors) is under the SIL Open Font License. The sky's VHS look
+is rendered with ntsc-rs.
